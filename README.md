@@ -29,7 +29,7 @@ Do this on a computer, signed in to **your** Google account (not hers).
 3. Delete everything in `Code.gs`. Paste the whole of `apps-script/Code.gs` from this folder.
 4. At the top, change the passcode:
    ```js
-   const PASSCODE = 'CHANGE-ME-1234';
+   const PASSCODE = 'Mina@1234';
    ```
    Use 8+ characters. This is what she types on the site. Optionally change `ROOT_FOLDER_NAME`.
 5. Click **Save** (disk icon).
