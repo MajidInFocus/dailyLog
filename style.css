@@ -159,3 +159,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   .card { padding: 16px 14px; }
   .scale-opts .chip span { width: 42px; }
 }
+
+/* login */
+.login-card { max-width: 420px; margin: 18vh auto 0; }
+.login-card h1 { margin: 0 0 4px; font-size: 1.6rem; }
+.login-card .btn.primary { margin-top: 16px; }
+.btn.link.inline { display: inline; margin: 0; padding: 0; }

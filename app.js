@@ -15,6 +15,8 @@
   // file id -> upload result (so "Try again" skips files already sent)
   var uploadedById = {};
   var submissionId = null;
+  var submissionStamp = null;
+  var passcode = '';
   var lastErrorWasPasscode = false;
 
   /* ---------- helpers ---------- */
@@ -355,8 +357,6 @@
       if (errEl) setErr(errEl, msg); else setErr(field, msg);
     }
 
-    if (!val('passcode')) fail('passcode', 'Enter the passcode.', form.elements.passcode);
-
     var date = val('date');
     if (!date) fail('date', 'Choose the date.', form.elements.date);
     else if (date > todayStr()) fail('date', 'The date cannot be in the future.', form.elements.date);
@@ -539,8 +539,11 @@
   function run() {
     var answers = collect();
     var tasks = uploadTasks(answers);
-    var passcode = val('passcode');
-    if (!submissionId) submissionId = answers.date + '-' + uid();
+    if (!submissionId) {
+      submissionId = answers.date + '-' + uid();
+      var now = new Date();
+      submissionStamp = ('0' + now.getHours()).slice(-2) + ('0' + now.getMinutes()).slice(-2);
+    }
     var total = tasks.length + 2;
     var done = 0;
 
@@ -563,7 +566,7 @@
             return blobToBase64(t.item.file).then(function (b64) {
               return withRetry(function () {
                 return callApi({
-                  action: 'upload', passcode: passcode, submissionId: submissionId,
+                  action: 'upload', passcode: passcode, submissionId: submissionId, stamp: submissionStamp,
                   date: answers.date, block: t.block, category: t.category,
                   subjectCode: t.subjectCode, index: t.index,
                   fileName: t.item.file.name, mimeType: t.item.file.type || 'application/octet-stream',
@@ -590,7 +593,6 @@
         }, 3).then(function (res) { l2.className = 'ok'; return res; }, function (err) { l2.className = 'fail'; throw err; });
       })
       .then(function (res) {
-        try { localStorage.setItem(PASS_KEY, passcode); } catch (e) { /* ignore */ }
         $('#barFill').style.width = '100%';
         var msg = 'Log for ' + answers.date + ' saved with ' + tasks.length + ' file' + (tasks.length === 1 ? '' : 's') + '. Well done!';
         if (res.resubmission) msg += ' Note: a log for this date was already sent before. Both are kept.';
@@ -602,8 +604,9 @@
         lastErrorWasPasscode = err.code === 'WRONG_PASSCODE';
         var msg = err.message || String(err);
         if (lastErrorWasPasscode) {
-          msg = 'Wrong passcode. Go back and type it again.';
-          try { localStorage.removeItem(PASS_KEY); } catch (e) { /* ignore */ }
+          // Passcode was changed by Mj. Back to the login screen; answers and files stay saved.
+          logout('The passcode has changed. Log in again, then press Submit.');
+          return;
         } else if (err.code === 'NOT_SET_UP') {
           msg = 'The server is not set up yet. Mj needs to run setup() in Apps Script.';
         }
@@ -639,7 +642,6 @@
   $('#backBtn').addEventListener('click', function () {
     statusCard.classList.add('hidden');
     form.classList.remove('hidden');
-    if (lastErrorWasPasscode) { form.elements.passcode.value = ''; form.elements.passcode.focus(); }
   });
   $('#newBtn').addEventListener('click', function () { resetAll(); });
   $('#clearDraftBtn').addEventListener('click', function () {
@@ -647,12 +649,11 @@
   });
 
   function resetAll() {
-    var pass = form.elements.passcode.value;
     form.reset();
-    form.elements.passcode.value = pass;
     Object.keys(filesByField).forEach(function (k) { filesByField[k] = []; renderFileList(k); });
     uploadedById = {};
     submissionId = null;
+    submissionStamp = null;
     clearDraft();
     form.elements.date.value = todayStr();
     statusCard.classList.add('hidden');
@@ -670,7 +671,6 @@
   form.elements.date.max = todayStr();
   form.elements.date.value = todayStr();
   loadDraft();
-  try { form.elements.passcode.value = localStorage.getItem(PASS_KEY) || ''; } catch (e) { /* ignore */ }
   refreshDynamic();
   idbLoadAll();
 
@@ -681,8 +681,68 @@
   form.addEventListener('change', function (e) {
     // Date or subject changed after a failed send: start a fresh submission so files are named right.
     var n = e.target && e.target.name;
-    if (n === 'date' || /_subject$/.test(n || '')) { submissionId = null; uploadedById = {}; }
+    if (n === 'date' || /_subject$/.test(n || '')) { submissionId = null; submissionStamp = null; uploadedById = {}; }
     refreshDynamic();
     saveDraft();
   });
+
+  /* ---------- login gate ---------- */
+  var loginView = document.getElementById('loginView');
+  var appView = document.getElementById('appView');
+
+  function showLogin(msg) {
+    appView.classList.add('hidden');
+    loginView.classList.remove('hidden');
+    $('#loginForm').classList.remove('hidden');
+    $('#loginChecking').classList.add('hidden');
+    $('#loginError').textContent = msg || '';
+    $('#loginBtn').disabled = false;
+    $('#loginPass').focus();
+  }
+  function showApp() {
+    loginView.classList.add('hidden');
+    appView.classList.remove('hidden');
+    statusCard.classList.add('hidden');
+    form.classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+  function logout(msg) {
+    passcode = '';
+    try { localStorage.removeItem(PASS_KEY); } catch (e) { /* ignore */ }
+    $('#loginPass').value = '';
+    showLogin(msg);
+  }
+  function tryLogin(code, remembered) {
+    if (!CFG.SCRIPT_URL || /PASTE_YOUR/.test(CFG.SCRIPT_URL)) {
+      showLogin('The site is not connected yet. Mj needs to put the Web App URL in config.js.');
+      return;
+    }
+    $('#loginForm').classList.add('hidden');
+    $('#loginChecking').classList.remove('hidden');
+    callApi({ action: 'ping', passcode: code }).then(function () {
+      passcode = code;
+      try { localStorage.setItem(PASS_KEY, code); } catch (e) { /* ignore */ }
+      showApp();
+    }, function (err) {
+      if (err.code === 'WRONG_PASSCODE') {
+        logout(remembered ? 'The passcode has changed. Type the new one.' : 'Wrong passcode.');
+      } else {
+        $('#loginPass').value = code;
+        showLogin(err.code === 'NOT_SET_UP' ? 'The server is not set up yet. Mj needs to run setup().' : err.message);
+      }
+    });
+  }
+
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var code = $('#loginPass').value.trim();
+    if (!code) { $('#loginError').textContent = 'Type the passcode.'; return; }
+    $('#loginBtn').disabled = true;
+    tryLogin(code, false);
+  });
+  $('#logoutBtn').addEventListener('click', function () { logout(''); });
+
+  var saved = '';
+  try { saved = localStorage.getItem(PASS_KEY) || ''; } catch (e) { /* ignore */ }
+  if (saved) tryLogin(saved, true); else showLogin('');
 })();

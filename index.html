@@ -8,23 +8,29 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- LOGIN (only thing visible until the passcode is confirmed) -->
+  <main id="loginView">
+    <section class="card login-card">
+      <h1>Daily Study Log</h1>
+      <form id="loginForm" novalidate>
+        <label class="q" for="loginPass">Passcode</label>
+        <input type="password" id="loginPass" autocomplete="current-password" autofocus>
+        <p class="err" id="loginError"></p>
+        <button type="submit" id="loginBtn" class="btn primary">Log in</button>
+      </form>
+      <p class="hint center hidden" id="loginChecking">Checking…</p>
+    </section>
+  </main>
+
+  <div id="appView" class="hidden">
   <header class="top">
     <h1>Daily Study Log</h1>
     <p>Fill this in at the end of every study day. Upload your notes and solutions.</p>
-    <p class="req-note"><span class="req">*</span> = required</p>
+    <p class="req-note"><span class="req">*</span> = required · <button type="button" id="logoutBtn" class="btn link inline">Log out</button></p>
   </header>
 
   <main>
     <form id="logForm" novalidate>
-
-      <!-- PASSCODE -->
-      <section class="card" id="passcodeCard">
-        <h2>Passcode</h2>
-        <label class="q" for="passcode">Passcode <span class="req">*</span></label>
-        <p class="hint">Ask Mj. This device remembers it after your first successful submit.</p>
-        <input type="password" id="passcode" name="passcode" autocomplete="current-password" required>
-        <p class="err" data-err-for="passcode"></p>
-      </section>
 
       <!-- DAY -->
       <section class="card">
@@ -116,6 +122,7 @@
       </div>
     </section>
   </main>
+  </div>
 
   <!-- Template for one study block -->
   <template id="blockTemplate">
