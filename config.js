@@ -4,7 +4,7 @@
  */
 window.APP_CONFIG = {
   // Paste the Web App URL from Apps Script (Deploy > Manage deployments). Ends in /exec
-  SCRIPT_URL: 'PASTE_YOUR_WEB_APP_URL_HERE',
+  SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyivIlTN46BEGYpK9CF1iMXHGQd5zfxm7UY2p2oNbffwR8QMNYFtMUfpopxycCj1I5NGA/exec',
 
   // Optional link to her study planner (Google Sheet, PDF, etc). Leave '' to hide.
   PLANNER_URL: '',
