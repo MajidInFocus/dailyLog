@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Daily Study Log</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Daily Study Log</h1>
+    <p>Fill this in at the end of every study day. Upload your notes and solutions.</p>
+    <p class="req-note"><span class="req">*</span> = required</p>
+  </header>
+
+  <main>
+    <form id="logForm" novalidate>
+
+      <!-- PASSCODE -->
+      <section class="card" id="passcodeCard">
+        <h2>Passcode</h2>
+        <label class="q" for="passcode">Passcode <span class="req">*</span></label>
+        <p class="hint">Ask Mj. This device remembers it after your first successful submit.</p>
+        <input type="password" id="passcode" name="passcode" autocomplete="current-password" required>
+        <p class="err" data-err-for="passcode"></p>
+      </section>
+
+      <!-- DAY -->
+      <section class="card">
+        <h2>Today</h2>
+
+        <label class="q" for="date">What date is today? <span class="req">*</span></label>
+        <input type="date" id="date" name="date" required>
+        <p class="err" data-err-for="date"></p>
+
+        <fieldset class="q-group" id="dayTypeGroup">
+          <legend class="q">Was this a normal day? <span class="req">*</span></legend>
+          <p class="hint">Select ONE.</p>
+          <div class="choices" id="dayTypeChoices"></div>
+          <input type="text" id="dayTypeOther" name="dayTypeOther" class="other-input hidden" placeholder="Say what kind of day">
+          <p class="err" data-err-for="dayType"></p>
+        </fieldset>
+        <p class="notice hidden" id="restDayNotice">Sick or family day: the study blocks are optional. Fill in anything you did.</p>
+      </section>
+
+      <!-- STUDY BLOCKS (built from the template below) -->
+      <div id="blocks"></div>
+
+      <!-- END OF DAY -->
+      <section class="card">
+        <h2>End of the day</h2>
+
+        <fieldset class="q-group">
+          <legend class="q">How long did you study today? <span class="req">*</span></legend>
+          <p class="hint">Real study time only. Breaks do not count.</p>
+          <div class="time-row">
+            <label>Hours <input type="number" id="studyHours" name="studyHours" min="0" max="12" step="1" inputmode="numeric" required></label>
+            <label>Minutes <input type="number" id="studyMins" name="studyMins" min="0" max="59" step="5" inputmode="numeric" required></label>
+          </div>
+          <p class="err" data-err-for="studyTime"></p>
+        </fieldset>
+
+        <label class="q" for="stuck">What got you stuck today?</label>
+        <p class="hint">ONLY answer if something did. Say the subject, section and what exactly you did not get.</p>
+        <textarea id="stuck" name="stuck" rows="3"></textarea>
+
+        <label class="q" for="cueMissed">Which Cue questions could you NOT answer from memory?</label>
+        <p class="hint">ONLY answer if true. Write the question, not the answer.</p>
+        <textarea id="cueMissed" name="cueMissed" rows="3"></textarea>
+
+        <div class="upload" data-field="day_matherrors" data-block="day" data-category="matherrors" data-subject-code="Maths">
+          <p class="q">Maths workings you COULD NOT solve today</p>
+          <p class="hint">ONLY upload if true. Photo or PDF of your attempt.</p>
+        </div>
+
+        <fieldset class="q-group">
+          <legend class="q">How hard was it today? <span class="req">*</span></legend>
+          <div class="scale">
+            <span class="scale-end">Easy</span>
+            <div class="scale-opts" id="difficultyChoices"></div>
+            <span class="scale-end">Very hard</span>
+          </div>
+          <p class="err" data-err-for="difficulty"></p>
+        </fieldset>
+
+        <label class="q" for="interesting">What ONE thing did you find the most interesting today? <span class="req">*</span></label>
+        <p class="hint">
+          1. Which subject is it about (if it is IGCSE)?<br>
+          2. Coursebook or Workbook? Which section and page (or question number)?<br>
+          Explain as much as you want. If it is not IGCSE, what is it about?
+        </p>
+        <p class="warning">Do NOT write about your private life here.</p>
+        <textarea id="interesting" name="interesting" rows="5" required></textarea>
+        <p class="err" data-err-for="interesting"></p>
+      </section>
+
+      <section class="card submit-card">
+        <p class="err big" id="formError"></p>
+        <button type="submit" id="submitBtn" class="btn primary">Submit today's log</button>
+        <p class="hint center">Your answers are saved on this device until you submit, so you can close the page and come back.</p>
+        <button type="button" id="clearDraftBtn" class="btn link">Clear the form and start again</button>
+      </section>
+    </form>
+
+    <!-- Progress / result screen -->
+    <section class="card hidden" id="statusCard" aria-live="polite">
+      <h2 id="statusTitle">Sending…</h2>
+      <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      <p id="statusText"></p>
+      <ul id="statusList" class="status-list"></ul>
+      <div class="status-actions">
+        <button type="button" id="retryBtn" class="btn primary hidden">Try again</button>
+        <button type="button" id="backBtn" class="btn hidden">Back to the form</button>
+        <button type="button" id="newBtn" class="btn hidden">Start a new log</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Template for one study block -->
+  <template id="blockTemplate">
+    <section class="card block" data-block="">
+      <h2 class="block-title"></h2>
+      <p class="hint">Answer ALL questions.</p>
+
+      <label class="q">Subject <span class="req">*</span></label>
+      <select data-name="subject" required>
+        <option value="">Choose a subject…</option>
+      </select>
+      <p class="err" data-err="subject"></p>
+
+      <label class="q">Which section number? <span class="req">*</span></label>
+      <p class="hint">E.g. 2.3–2.4. Write "carried over" if unfinished.</p>
+      <input type="text" data-name="section" autocomplete="off">
+      <p class="err" data-err="section"></p>
+
+      <label class="q">Coursebook exercise done <span class="req">*</span></label>
+      <p class="hint">Page and question numbers you completed. E.g. Coursebook p.34 Q1–6. Write "none" if none.</p>
+      <input type="text" data-name="coursebook" autocomplete="off">
+      <p class="err" data-err="coursebook"></p>
+
+      <div class="wb-only">
+        <label class="q">Workbook exercise done <span class="req">*</span></label>
+        <p class="hint">E.g. Workbook p.4 Ex. 1.2 Q1–3. Write "none" if none.</p>
+        <input type="text" data-name="workbook" autocomplete="off">
+        <p class="err" data-err="workbook"></p>
+      </div>
+      <p class="notice no-wb hidden">This subject has no Workbook. Skip workbook questions.</p>
+
+      <fieldset class="q-group">
+        <legend class="q">Did you finish the planned work? <span class="req">*</span></legend>
+        <p class="hint">Select ONE. <a class="planner-link hidden" target="_blank" rel="noopener">Open the Study Planner</a></p>
+        <div class="choices" data-choices="finished"></div>
+        <input type="text" data-name="finishedOther" class="other-input hidden" placeholder="Explain">
+        <p class="err" data-err="finished"></p>
+      </fieldset>
+
+      <h3>Upload this block's work</h3>
+      <p class="hint">Photos or PDFs. Make sure the page is flat, bright and readable.</p>
+
+      <div class="upload" data-category="notes">
+        <p class="q">1. Notes <span class="req req-files">*</span></p>
+        <p class="hint">If it is a bad day, upload something related to why.</p>
+      </div>
+
+      <div class="upload" data-category="coursebook">
+        <p class="q">2. Coursebook question/activity solutions <span class="req req-files">*</span></p>
+      </div>
+
+      <div class="upload wb-only" data-category="workbook">
+        <p class="q">3. Workbook question solutions</p>
+        <p class="hint">Upload if you did Workbook questions.</p>
+      </div>
+    </section>
+  </template>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
