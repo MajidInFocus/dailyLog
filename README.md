@@ -62,7 +62,7 @@ Fork this repo or download it as a ZIP.
 
 ### 2. Create the backend
 1. Go to [script.google.com](https://script.google.com) and click **New project**. Name it something like `Daily Log Backend`.
-2. Delete the starter code in `Code.gs` and paste in the whole of this repo's `Code.gs`.
+2. Delete the starter code in `Code.gs` and WRITE YOUR OWN `Code.gs`.
 3. At the top, under `SETTINGS`:
    - Set `PASSCODE` to the passcode the student will type. Make it long (three or four random words is good). **Only type the real passcode here in the Apps Script editor. Never commit it to your repo.**
    - Optionally rename `ROOT_FOLDER_NAME`, `FOLDERS` and `SPREADSHEET_NAME`. These are the names created in your Drive.
