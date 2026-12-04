@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Daily Study Log</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <!-- LOGIN (only thing visible until the passcode is confirmed) -->
@@ -30,6 +30,20 @@
   </header>
 
   <main>
+    <!-- DAY OFF: only with a one-time code from Mj -->
+    <section class="card code-card" id="codeCard">
+      <h2>Not a study day?</h2>
+      <p class="hint">Sick, family day or something unexpected? Message Mj. He will send you a code.</p>
+      <button type="button" id="haveCodeBtn" class="btn wide">I have a code from Mj</button>
+      <form id="codeForm" class="hidden" novalidate>
+        <label class="q" for="codeInput">Code from Mj</label>
+        <input type="text" id="codeInput" class="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ABCD-2345">
+        <p class="err" id="codeError"></p>
+        <button type="submit" id="codeCheckBtn" class="btn primary">Use this code</button>
+        <button type="button" id="codeHideBtn" class="btn link">Cancel</button>
+      </form>
+    </section>
+
     <form id="logForm" novalidate>
 
       <!-- DAY -->
@@ -47,7 +61,6 @@
           <input type="text" id="dayTypeOther" name="dayTypeOther" class="other-input hidden" placeholder="Say what kind of day">
           <p class="err" data-err-for="dayType"></p>
         </fieldset>
-        <p class="notice hidden" id="restDayNotice">Sick or family day: the study blocks are optional. Fill in anything you did.</p>
       </section>
 
       <!-- STUDY BLOCKS (built from the template below) -->
@@ -108,6 +121,19 @@
         <button type="button" id="clearDraftBtn" class="btn link">Clear the form and start again</button>
       </section>
     </form>
+
+    <!-- Approved day off (shown after the server accepts her code) -->
+    <section class="card hidden" id="codeView">
+      <h2 id="codeTitle">Day off approved</h2>
+      <p class="approved" id="codeSummary"></p>
+      <form id="codeSendForm" novalidate>
+        <label class="q" for="codeNote" id="codeAsk">Anything to add? (optional)</label>
+        <textarea id="codeNote" rows="3" maxlength="2000"></textarea>
+        <p class="err big" id="codeSendError"></p>
+        <button type="submit" id="codeSendBtn" class="btn primary">Send</button>
+      </form>
+      <button type="button" id="codeBackBtn" class="btn link">Not a day off after all? Go back to the normal form</button>
+    </section>
 
     <!-- Progress / result screen -->
     <section class="card hidden" id="statusCard" aria-live="polite">
@@ -181,7 +207,7 @@
     </section>
   </template>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

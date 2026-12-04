@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Daily Log · Admin</title>
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <!-- LOGIN (only thing visible until the admin key is confirmed by the server) -->
+  <main id="adminLogin">
+    <section class="card login-card">
+      <h1>Admin</h1>
+      <p class="hint">Makes one-time codes for days off.</p>
+      <form id="adminLoginForm" novalidate>
+        <label class="q" for="adminKey">Admin key</label>
+        <input type="password" id="adminKey" autocomplete="current-password" autofocus>
+        <label class="check"><input type="checkbox" id="rememberKey"> Remember on this device</label>
+        <p class="err" id="adminLoginError"></p>
+        <button type="submit" id="adminLoginBtn" class="btn primary">Open</button>
+      </form>
+      <p class="hint center hidden" id="adminChecking">Checking…</p>
+    </section>
+  </main>
+
+  <div id="adminApp" class="hidden">
+    <header class="top">
+      <h1>Day-off codes</h1>
+      <p class="req-note"><button type="button" id="adminLogout" class="btn link inline">Log out</button></p>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Make a code</h2>
+        <form id="makeForm" novalidate>
+          <label class="q" for="mkType">Type</label>
+          <select id="mkType"></select>
+
+          <label class="q" for="mkDate">For which day?</label>
+          <input type="date" id="mkDate">
+          <p class="hint" id="mkHint"></p>
+
+          <label class="q" for="mkNote">Note (only you see this)</label>
+          <input type="text" id="mkNote" maxlength="500" placeholder="e.g. Fever, messaged me at 9am">
+
+          <p class="err" id="mkError"></p>
+          <button type="submit" id="mkBtn" class="btn primary">Make code</button>
+        </form>
+
+        <div id="mkResult" class="result hidden" aria-live="polite">
+          <p class="big-code" id="mkCode"></p>
+          <p id="mkInfo"></p>
+          <div class="row-btns">
+            <button type="button" id="copyMsgBtn" class="btn primary">Copy message for her</button>
+            <button type="button" id="shareBtn" class="btn hidden">Share…</button>
+          </div>
+          <p class="hint" id="copyNote"></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Recent codes</h2>
+        <p class="hint">Newest first. Unused codes can be cancelled.</p>
+        <button type="button" id="refreshBtn" class="btn wide">Refresh</button>
+        <p class="err" id="listError"></p>
+        <ul id="codeList" class="code-list"></ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="config.js?v=3"></script>
+  <script src="admin.js?v=3"></script>
+</body>
+</html>

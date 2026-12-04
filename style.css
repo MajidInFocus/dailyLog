@@ -165,3 +165,33 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .login-card h1 { margin: 0 0 4px; font-size: 1.6rem; }
 .login-card .btn.primary { margin-top: 16px; }
 .btn.link.inline { display: inline; margin: 0; padding: 0; }
+.btn.wide { width: 100%; }
+
+/* day off with a code from Mj */
+.code-card h2 { color: var(--ink); font-size: 1.1rem; }
+.code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.3rem; letter-spacing: .15em; text-transform: uppercase; text-align: center;
+}
+#codeForm .btn.primary, #codeSendForm .btn.primary { margin-top: 12px; }
+.approved { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; margin: 8px 0 4px; font-weight: 600; }
+
+/* admin page */
+.check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .95rem; color: var(--muted); }
+.check input { width: 20px; height: 20px; }
+.result { margin-top: 18px; padding: 16px; border-radius: 12px; background: var(--accent-soft); text-align: center; }
+.big-code {
+  margin: 0 0 6px; font-size: 2.1rem; font-weight: 700; letter-spacing: .12em; color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; user-select: all;
+}
+.row-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.code-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.code-list li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.code-list .top-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.code-list .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; letter-spacing: .08em; }
+.code-list .meta { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+.code-list .btn { min-height: 36px; padding: 6px 12px; font-size: .9rem; margin-top: 8px; }
+.badge { font-size: .8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--line); color: var(--ink); }
+.badge.Unused { background: var(--accent); color: var(--accent-ink); }
+.badge.Used { background: var(--accent-soft); color: var(--accent); }
+.badge.Cancelled, .badge.Expired, .badge.Type-removed { background: var(--danger-soft); color: var(--danger); }

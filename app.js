@@ -9,6 +9,10 @@
 
   var form = document.getElementById('logForm');
   var statusCard = document.getElementById('statusCard');
+  var codeCard = document.getElementById('codeCard');   // "Not a study day?" box
+  var codeView = document.getElementById('codeView');   // short form after a code is accepted
+  var codeMode = null;          // { code, type, label, ask, done, date } once the server accepts a code
+  var codeSubmissionId = null;  // kept across "Try again" so a lost reply never saves twice
 
   // fieldKey -> [{ id, file }]
   var filesByField = {};
@@ -51,7 +55,8 @@
     var e = form.elements[name];
     return e ? String(e.value || '').trim() : '';
   }
-  function isRestDay() { return CFG.REST_DAY_TYPES.indexOf(radioValue('dayType')) !== -1; }
+  // Days off now go through a code from Mj, so normally no day type is a rest day here.
+  function isRestDay() { return (CFG.REST_DAY_TYPES || []).indexOf(radioValue('dayType')) !== -1; }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   function makeChips(container, name, options) {
@@ -311,7 +316,6 @@
     var dt = radioValue('dayType');
     $('#dayTypeOther').classList.toggle('hidden', dt !== 'Other');
     var rest = isRestDay();
-    $('#restDayNotice').classList.toggle('hidden', !rest);
 
     CFG.BLOCKS.forEach(function (b) {
       var node = $('.block[data-block="' + b.key + '"]');
@@ -518,6 +522,8 @@
   /* ---------- status screen ---------- */
   function showStatus(title, text, pct) {
     form.classList.add('hidden');
+    codeCard.classList.add('hidden');
+    codeView.classList.add('hidden');
     statusCard.classList.remove('hidden');
     $('#statusTitle').textContent = title;
     $('#statusText').textContent = text || '';
@@ -638,12 +644,12 @@
     run().then(function () { $('#submitBtn').disabled = false; });
   });
 
-  $('#retryBtn').addEventListener('click', function () { run(); });
-  $('#backBtn').addEventListener('click', function () {
-    statusCard.classList.add('hidden');
-    form.classList.remove('hidden');
+  $('#retryBtn').addEventListener('click', function () { if (codeMode) runCode(); else run(); });
+  $('#backBtn').addEventListener('click', function () { showMain(); });
+  $('#newBtn').addEventListener('click', function () {
+    // After a day off: back to the start, but keep any normal-form draft she had.
+    if (codeMode) { leaveCodeMode(); window.scrollTo(0, 0); } else resetAll();
   });
-  $('#newBtn').addEventListener('click', function () { resetAll(); });
   $('#clearDraftBtn').addEventListener('click', function () {
     if (window.confirm('Clear all answers and files on this page?')) resetAll();
   });
@@ -656,10 +662,141 @@
     submissionStamp = null;
     clearDraft();
     form.elements.date.value = todayStr();
-    statusCard.classList.add('hidden');
-    form.classList.remove('hidden');
+    leaveCodeMode();
     refreshDynamic();
     window.scrollTo(0, 0);
+  }
+
+  // Shows the right main screen: the normal form, or the short day-off form.
+  function showMain() {
+    statusCard.classList.add('hidden');
+    form.classList.toggle('hidden', !!codeMode);
+    codeCard.classList.toggle('hidden', !!codeMode);
+    codeView.classList.toggle('hidden', !codeMode);
+  }
+
+  /* ---------- day off with a one-time code from Mj ---------- */
+  function normCode(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function prettyDate(s) {
+    var p = String(s).split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+  function isCodeError(code) { return /^CODE_/.test(code || ''); }
+
+  function openCodeForm(open) {
+    $('#codeForm').classList.toggle('hidden', !open);
+    $('#haveCodeBtn').classList.toggle('hidden', open);
+    $('#codeError').textContent = '';
+    $('#codeInput').classList.remove('invalid');
+    if (open) $('#codeInput').focus(); else $('#codeInput').value = '';
+  }
+
+  function enterCodeMode(c) {
+    codeMode = c;
+    codeSubmissionId = null;
+    $('#codeTitle').textContent = c.label + ' approved';
+    $('#codeSummary').textContent = c.label + ' on ' + prettyDate(c.date) + '. You do not need to fill in the study form for this day.';
+    $('#codeAsk').textContent = c.ask || 'Anything to add? (optional)';
+    $('#codeNote').value = '';
+    $('#codeSendError').textContent = '';
+    showMain();
+    window.scrollTo(0, 0);
+  }
+
+  function leaveCodeMode() {
+    codeMode = null;
+    codeSubmissionId = null;
+    openCodeForm(false);
+    showMain();
+  }
+
+  $('#haveCodeBtn').addEventListener('click', function () { openCodeForm(true); });
+  $('#codeHideBtn').addEventListener('click', function () { openCodeForm(false); });
+  $('#codeInput').addEventListener('input', function () {
+    $('#codeError').textContent = '';
+    this.classList.remove('invalid');
+  });
+
+  $('#codeForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var raw = normCode($('#codeInput').value);
+    var errEl = $('#codeError');
+    if (raw.length !== 8) {
+      errEl.textContent = 'A code has 8 letters and numbers, like ABCD-2345.';
+      $('#codeInput').classList.add('invalid');
+      return;
+    }
+    if (!navigator.onLine) { errEl.textContent = 'This device is offline. Connect to the internet first.'; return; }
+    var btn = $('#codeCheckBtn');
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+    callApi({ action: 'checkCode', passcode: passcode, code: raw }).then(function (res) {
+      enterCodeMode({ code: raw, type: res.type, label: res.label, ask: res.ask, done: res.done, date: res.date });
+    }, function (err) {
+      if (err.code === 'WRONG_PASSCODE') { logout('The passcode has changed. Log in again.'); return; }
+      errEl.textContent = err.message;
+      $('#codeInput').classList.add('invalid');
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = 'Use this code';
+    });
+  });
+
+  $('#codeBackBtn').addEventListener('click', function () { leaveCodeMode(); window.scrollTo(0, 0); });
+
+  $('#codeSendForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    $('#codeSendError').textContent = '';
+    if (!navigator.onLine) { $('#codeSendError').textContent = 'This device is offline. Connect to the internet, then send.'; return; }
+    $('#codeSendBtn').disabled = true;
+    runCode().then(function () { $('#codeSendBtn').disabled = false; });
+  });
+
+  function runCode() {
+    var c = codeMode;
+    if (!c) return Promise.resolve();
+    if (!codeSubmissionId) codeSubmissionId = c.date + '-code-' + uid();
+    $('#statusList').innerHTML = '';
+    setButtons(false, false, false);
+    window.scrollTo(0, 0);
+    showStatus('Sending…', 'Keep this page open until it says Done.', 30);
+    var line = statusLine('Sending your ' + c.label.toLowerCase());
+    return withRetry(function () {
+      return callApi({
+        action: 'submitCode', passcode: passcode, submissionId: codeSubmissionId, code: c.code,
+        answers: {
+          schemaVersion: SCHEMA_VERSION,
+          note: $('#codeNote').value.trim(),
+          client: { userAgent: navigator.userAgent, localTime: new Date().toString() }
+        }
+      });
+    }, 3).then(function (res) {
+      line.className = 'ok';
+      $('#barFill').style.width = '100%';
+      var done = res.done || c.done;   // a retried send may only get "already saved" back
+      var msg = c.label + ' on ' + prettyDate(c.date) + ' is recorded.' + (done ? ' ' + done : '');
+      if (res.resubmission) msg += ' Note: a log for this date was already sent before. Both are kept.';
+      showStatus('Done ✓', msg);
+      setButtons(false, false, true);
+    }, function (err) {
+      line.className = 'fail';
+      if (err.code === 'WRONG_PASSCODE') {
+        // Back to login. The approved code stays here, so she can send right after logging in.
+        logout('The passcode has changed. Log in again, then press Send.');
+        return;
+      }
+      if (isCodeError(err.code)) {
+        // The code itself is no longer valid (used, cancelled, expired...). Drop it.
+        codeMode = null;
+        codeSubmissionId = null;
+        openCodeForm(false);
+        showStatus('Not sent', err.message);
+        setButtons(false, true, false);
+        return;
+      }
+      showStatus('Not sent yet', err.message + ' Nothing is lost: press Try again.');
+      setButtons(true, true, false);
+    });
   }
 
   /* ---------- start ---------- */
@@ -702,8 +839,7 @@
   function showApp() {
     loginView.classList.add('hidden');
     appView.classList.remove('hidden');
-    statusCard.classList.add('hidden');
-    form.classList.remove('hidden');
+    showMain();
     window.scrollTo(0, 0);
   }
   function logout(msg) {

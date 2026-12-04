@@ -19,10 +19,10 @@ window.APP_CONFIG = {
     { name: 'Other (Bad Day)', code: 'BadDay', hasWorkbook: false, badDay: true }
   ],
 
-  DAY_TYPES: ['Normal', 'Light', 'Sick', 'Family Day', 'Other'],
-
-  // On these day types the study blocks are optional.
-  REST_DAY_TYPES: ['Sick', 'Family Day'],
+  // Study days she can pick herself. Days off (sick, family day, emergencies) are NOT listed
+  // here on purpose: they only work with a one-time code from Mj. The kinds of day off are
+  // set in CODE_TYPES in Code.gs (see ADMIN_README.md).
+  DAY_TYPES: ['Normal', 'Light', 'Other'],
 
   // Study blocks. Add a third entry here to get a third block (key must be b3, b4...).
   BLOCKS: [
