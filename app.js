@@ -1,6 +1,6 @@
 /* Daily Study Log v3 - front end. No libraries, no sign-in.
  * The form is built from catalog.js: she picks a subject and chapter, ticks what she did,
- * and every ticked item gets its own upload. */
+ * and every ticked item gets its own upload. The server does all the checking. */
 (function () {
   'use strict';
 
@@ -1154,6 +1154,10 @@
   window.DAILYLOG = {
     callApi: function (payload) { payload.passcode = passcode; return callApi(payload); },
     label: label,
+    compressImage: compressImage,
+    blobToBase64: blobToBase64,
+    withRetry: withRetry,
+    uid: uid,
     onWrongPasscode: function () { logout('The passcode has changed. Log in again.'); },
     modules: {}   // a module script registers { show: function (holder) {} } here
   };
@@ -1180,7 +1184,7 @@
       t.addEventListener('click', function () { showView(m.id); });
       bar.appendChild(t);
       var sc = document.createElement('script');
-      sc.src = m.file + '?v=4';
+      sc.src = m.file + '?v=5';
       document.body.appendChild(sc);
     });
   }

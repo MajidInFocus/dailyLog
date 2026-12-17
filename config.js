@@ -42,7 +42,7 @@ window.APP_CONFIG = {
   // Extra parts of the site. Set on: true to show a tab. The log is always on.
   // keys = her answer-key page (switch on when keys are ready). quiz = not built yet.
   MODULES: [
-    { id: 'keys', on: false, file: 'keys.js', label: 'Answer keys' },
+    { id: 'keys', on: true,  file: 'keys.js', label: 'Answer keys' },
     { id: 'quiz', on: false, file: 'quiz.js', label: 'Quiz' }
   ],
 

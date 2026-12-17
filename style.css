@@ -253,3 +253,14 @@ input.num { width: 90px; min-height: 44px; }
 .key-row .meta { color: var(--muted); font-size: .85rem; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .ok-msg { color: var(--accent); font-weight: 600; font-size: .95rem; }
+
+/* answer keys page (phase 3) */
+.key-items li.static { cursor: default; }
+.key-items .nm small.why { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+.key-items li.st-ready { border-color: var(--accent); }
+.key-items li.st-marked .cnt { color: var(--accent); font-weight: 600; }
+.key-praise { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; }
+.key-imgs { margin: 10px 0 0; }
+.key-img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; background: #fff; }
+.score-row { display: flex; align-items: center; gap: 10px; }
+.score-row input { width: 90px; flex: none; }

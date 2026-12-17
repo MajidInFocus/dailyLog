@@ -189,7 +189,8 @@
     TOO_FAST: 'Too much logged for the time studied',
     NOT_IN_PLAN: "Work not in this week's plan",
     STUCK_REPEAT: 'Same stuck item two weeks running',
-    LOG_GAP: '2+ days without a log'
+    LOG_GAP: '2+ days without a log',
+    SPOT_CHECK: 'Spot-check her marking'
   };
   function stat(n, l, cls) {
     var d = el('div', 'stat' + (cls ? ' ' + cls : ''));
