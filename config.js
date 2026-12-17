@@ -1,37 +1,53 @@
 /*
- * Site settings. This is the ONLY file you normally need to edit.
- * Do NOT put the passcode here: this file is public on GitHub.
+ * Site settings. This is the ONLY site file you normally edit.
+ * Do NOT put the passcode or admin key here: this file is public on GitHub.
  */
 window.APP_CONFIG = {
-  // Paste the Web App URL from Apps Script (Deploy > Manage deployments). Ends in /exec
+  // Web App URL from Apps Script (Deploy > Manage deployments). Ends in /exec
   SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbzquElIInhgv7pCkwP777tmdq3836xKWnHrpfuW0Z7RkfTguZV3JsG18GT0uYP2zBKYlg/exec',
 
-  // Optional link to her study planner (Google Sheet, PDF, etc). Leave '' to hide.
+  // Optional link to her study planner. Leave '' to hide.
   PLANNER_URL: '',
 
-  // Subjects. code = short tag used in file names. hasWorkbook = shows workbook fields.
+  // Subjects. key must match a subject in catalog.js (bio, chem, ma, eng, soc).
+  // hasWorkbook shows the workbook questions. badDay = "bad day" option (reason + optional photo only).
   SUBJECTS: [
-    { name: 'Biology',         code: 'Bio',    hasWorkbook: true },
-    { name: 'Chemistry',       code: 'Chem',   hasWorkbook: true },
-    { name: 'Mathematics',     code: 'Maths',  hasWorkbook: false },
-    { name: 'English',         code: 'Eng',    hasWorkbook: true },
-    { name: 'Sociology',       code: 'Soc',    hasWorkbook: false },
-    { name: 'Other (Bad Day)', code: 'BadDay', hasWorkbook: false, badDay: true }
+    { key: 'bio',  name: 'Biology',         code: 'Bio',    hasWorkbook: true },
+    { key: 'chem', name: 'Chemistry',       code: 'Chem',   hasWorkbook: true },
+    { key: 'ma',   name: 'Mathematics',     code: 'Maths',  hasWorkbook: false },
+    { key: 'eng',  name: 'English',         code: 'Eng',    hasWorkbook: true },
+    { key: 'soc',  name: 'Sociology',       code: 'Soc',    hasWorkbook: false },
+    { key: 'bad',  name: 'Other (Bad Day)', code: 'BadDay', hasWorkbook: false, badDay: true }
   ],
 
-  // Study days she can pick herself. Days off (sick, family day, emergencies) are NOT listed
-  // here on purpose: they only work with a one-time code from Mj. The kinds of day off are
-  // set in CODE_TYPES in Code.gs (see ADMIN_README.md).
+  // Study days she can pick herself. Days off only work with a one-time code from Mj
+  // (kinds of day off are CODE_TYPES in Code.gs).
   DAY_TYPES: ['Normal', 'Light', 'Other'],
 
-  // Study blocks. Add a third entry here to get a third block (key must be b3, b4...).
+  // Study blocks. Add { key: 'b3', label: '...' } for a third block.
   BLOCKS: [
     { key: 'b1', label: 'Morning block' },
     { key: 'b2', label: 'Evening block' }
   ],
 
+  // Reasons she can pick when something got her stuck.
+  STUCK_REASONS: [
+    "I didn't understand the idea",
+    "I couldn't start the question",
+    'My method was wrong',
+    'It took too long',
+    'I did not know a word or term'
+  ],
+
+  // Extra parts of the site. Set on: true to show a tab. The log is always on.
+  // keys = her answer-key page (switch on when keys are ready). quiz = not built yet.
+  MODULES: [
+    { id: 'keys', on: false, file: 'keys.js', label: 'Answer keys' },
+    { id: 'quiz', on: false, file: 'quiz.js', label: 'Quiz' }
+  ],
+
   // Uploads
-  IMAGE_MAX_SIDE: 2000,     // photos are shrunk to this many pixels on the long side
+  IMAGE_MAX_SIDE: 2000,     // her photos are shrunk to this many pixels on the long side
   IMAGE_QUALITY: 0.8,       // JPEG quality after shrinking (0-1)
   MAX_FILE_MB: 20,          // per file, after shrinking. Must match MAX_FILE_MB in Code.gs
   MAX_FILES_PER_FIELD: 10

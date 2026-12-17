@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Daily Log · Admin</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <!-- LOGIN (only thing visible until the admin key is confirmed by the server) -->
   <main id="adminLogin">
     <section class="card login-card">
       <h1>Admin</h1>
-      <p class="hint">Makes one-time codes for days off.</p>
+      <p class="hint">Overview, flags, weekly plan, answer keys and day-off codes.</p>
       <form id="adminLoginForm" novalidate>
         <label class="q" for="adminKey">Admin key</label>
         <input type="password" id="adminKey" autocomplete="current-password" autofocus>
@@ -25,29 +25,152 @@
   </main>
 
   <div id="adminApp" class="hidden">
-    <header class="top">
-      <h1>Day-off codes</h1>
+    <header class="top wide-main">
+      <h1>Admin</h1>
       <p class="req-note"><button type="button" id="adminLogout" class="btn link inline">Log out</button></p>
+      <nav class="tabs" id="adminTabs" aria-label="Admin pages">
+        <button type="button" class="tab active" data-tab="overview">Overview</button>
+        <button type="button" class="tab" data-tab="flags">Flags</button>
+        <button type="button" class="tab" data-tab="plan">Plan</button>
+        <button type="button" class="tab" data-tab="keys">Keys</button>
+        <button type="button" class="tab" data-tab="codes">Codes</button>
+      </nav>
     </header>
 
-    <main>
+    <!-- OVERVIEW -->
+    <main class="wide-main" id="tab-overview">
+      <section class="card">
+        <div class="row-flex">
+          <h2 style="flex:2 1 200px">This week</h2>
+          <input type="date" id="ovWeek" aria-label="Week">
+          <button type="button" id="ovRefresh" class="btn">Refresh</button>
+        </div>
+        <p class="hint" id="ovWeekLabel"></p>
+        <p class="err" id="ovError"></p>
+        <div class="stats" id="ovStats"></div>
+      </section>
+      <section class="card">
+        <h2>Red flags</h2>
+        <ul id="ovRed" class="code-list"></ul>
+        <h3>Open flags by rule</h3>
+        <div id="ovRules"></div>
+      </section>
+      <section class="card">
+        <h2>Planned vs done</h2>
+        <p class="hint">Set the plan on the Plan tab. ✓ = logged this week, ✓✓ = complete attempt.</p>
+        <div class="tbl-wrap"><table class="tbl" id="ovPlan"></table></div>
+        <p class="hint" id="ovExtra"></p>
+      </section>
+      <section class="card">
+        <h2>Last 14 days</h2>
+        <div class="tbl-wrap"><table class="tbl" id="ovRecent"></table></div>
+      </section>
+    </main>
+
+    <!-- FLAGS -->
+    <main class="wide-main hidden" id="tab-flags">
+      <section class="card">
+        <div class="row-flex">
+          <h2 style="flex:2 1 200px">Flags</h2>
+          <select id="flFilter" aria-label="Show"><option value="open">Open only</option><option value="all">All</option></select>
+          <button type="button" id="flRefresh" class="btn">Refresh</button>
+        </div>
+        <p class="hint">Silent checks on her logs. She never sees these. They catch reuse and speed, not a determined cheat: spot-checks and camera-on tests are the real evidence.</p>
+        <p class="err" id="flError"></p>
+        <button type="button" id="flSeenBtn" class="btn small">Mark ticked as seen</button>
+        <div class="tbl-wrap"><table class="tbl" id="flTable"></table></div>
+      </section>
+    </main>
+
+    <!-- PLAN -->
+    <main class="wide-main hidden" id="tab-plan">
+      <section class="card">
+        <div class="row-flex">
+          <h2 style="flex:2 1 200px">Weekly plan</h2>
+          <input type="date" id="plWeek" aria-label="Week">
+          <button type="button" id="plRefresh" class="btn">Load</button>
+        </div>
+        <p class="hint" id="plWeekLabel"></p>
+        <p class="err" id="plError"></p>
+        <ul class="code-list" id="plList"></ul>
+        <button type="button" id="plCarry" class="btn small">Copy last week's unfinished items into this week</button>
+        <p class="hint" id="plExtra"></p>
+      </section>
+      <section class="card">
+        <h2>Add to this week</h2>
+        <div class="row-flex">
+          <select id="plSubj" aria-label="Subject"></select>
+          <select id="plChap" aria-label="Chapter"></select>
+        </div>
+        <div class="ticks" id="plTicks"></div>
+        <div class="row-flex">
+          <button type="button" id="plAll" class="btn small">Tick all</button>
+          <button type="button" id="plWhole" class="btn small">Add whole chapter (any item counts)</button>
+        </div>
+        <label class="q" for="plNote">Note (optional)</label>
+        <input type="text" id="plNote" maxlength="300" placeholder="e.g. light week">
+        <p class="err" id="plAddError"></p>
+        <button type="button" id="plAdd" class="btn primary">Add ticked items</button>
+      </section>
+    </main>
+
+    <!-- KEYS -->
+    <main class="wide-main hidden" id="tab-keys">
+      <section class="card">
+        <h2>Answer keys</h2>
+        <p class="hint">Upload key images per item, or drop files named like <span class="mono">ma-cb-05-ex03_1.png</span> into Drive &gt; minaIG-keys/&lt;Subject&gt;/ and press Scan Drive.
+          <b>auto</b> = she can open it after a complete logged attempt (once keys go live). <b>mj</b> = only you. <b>never</b> = hidden.
+          End-of-chapter, practice-question and past-paper keys can never be auto.</p>
+        <p class="notice" id="kyLive"></p>
+        <div class="row-flex">
+          <select id="kySubj" aria-label="Subject"></select>
+          <select id="kyChap" aria-label="Chapter"></select>
+          <button type="button" id="kyScan" class="btn">Scan Drive</button>
+        </div>
+        <p class="hint" id="kyScanMsg"></p>
+        <p class="err" id="kyError"></p>
+        <ul class="key-items" id="kyItems"></ul>
+      </section>
+      <section class="card hidden" id="kyDetail">
+        <h2 id="kyTitle"></h2>
+        <p class="hint mono" id="kyId"></p>
+        <div id="kyRows"></div>
+        <h3>Upload key images for this item</h3>
+        <p class="hint">Each image becomes the next part (_1, _2…). PNG/JPG for anything she will see. Fixed a bad crop? Upload the fixed one, then set the bad one to Hidden.</p>
+        <input type="file" id="kyFiles" accept="image/png,image/jpeg,image/webp,application/pdf" multiple>
+        <label class="q" for="kyAccess">Access</label>
+        <select id="kyAccess"></select>
+        <label class="q" for="kyNote">Note (optional)</label>
+        <input type="text" id="kyNote" maxlength="300" placeholder="e.g. Q1-4 only, retyped by hand">
+        <p class="err" id="kyUpError"></p>
+        <p class="ok-msg" id="kyUpMsg"></p>
+        <button type="button" id="kyUpload" class="btn primary">Upload</button>
+      </section>
+      <section class="card">
+        <h3>Item not in the list?</h3>
+        <p class="hint">Type an id in the same format, e.g. <span class="mono">bio-cb-01-s2</span>.</p>
+        <div class="row-flex">
+          <input type="text" id="kyCustom" class="mono" placeholder="subject-book-chapter-item">
+          <button type="button" id="kyCustomBtn" class="btn">Open</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- CODES (day-off codes, unchanged) -->
+    <main class="wide-main hidden" id="tab-codes">
       <section class="card">
         <h2>Make a code</h2>
         <form id="makeForm" novalidate>
           <label class="q" for="mkType">Type</label>
           <select id="mkType"></select>
-
           <label class="q" for="mkDate">For which day?</label>
           <input type="date" id="mkDate">
           <p class="hint" id="mkHint"></p>
-
           <label class="q" for="mkNote">Note (only you see this)</label>
           <input type="text" id="mkNote" maxlength="500" placeholder="e.g. Fever, messaged me at 9am">
-
           <p class="err" id="mkError"></p>
           <button type="submit" id="mkBtn" class="btn primary">Make code</button>
         </form>
-
         <div id="mkResult" class="result hidden" aria-live="polite">
           <p class="big-code" id="mkCode"></p>
           <p id="mkInfo"></p>
@@ -58,7 +181,6 @@
           <p class="hint" id="copyNote"></p>
         </div>
       </section>
-
       <section class="card">
         <h2>Recent codes</h2>
         <p class="hint">Newest first. Unused codes can be cancelled.</p>
@@ -69,7 +191,8 @@
     </main>
   </div>
 
-  <script src="config.js?v=3"></script>
-  <script src="admin.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="catalog.js?v=4"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>
